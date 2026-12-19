@@ -1,0 +1,11 @@
+/.lake/
+*.olean
+*.olean.*
+*.ilean
+*.log
+*.pdf
+*.tex
+*.aux
+*.zip
+/.env
+/private/
