@@ -19,15 +19,19 @@ The entire argument is in [MlikotaRefutation.lean](MlikotaRefutation.lean). The 
 
 ## Verification
 
-Install [Elan](https://github.com/leanprover/elan) and run the following commands from the repository root. The toolchain and dependency manifest pin Lean and Mathlib to version 4.33.1.
+This branch prepares the same two results for comparison with a standalone statement. It uses Lean and Mathlib 4.36.0. The [original proof](https://github.com/mimaowang/gaussian-ar-identification/tree/051c7aff18bfacfc6dcb1a1f0191b3baaaba77c8) uses 4.33.1.
+
+Install [Elan](https://github.com/leanprover/elan) and run these commands from the repository root.
 
 ```sh
 lake exe cache get
-lake --wfail build
+lake --wfail build MlikotaRefutation
 lake env leanchecker -v MlikotaRefutation
 ```
 
 The build prints the axioms used by each final theorem. The expected list is `propext`, `Classical.choice` and `Quot.sound`. The last command replays the compiled proof module against its imports. Lean checks the integer certificates directly.
+
+For Palomar, [Challenge.lean](Challenge.lean) collects the relevant definitions and states the two claims. Its two `sorry` placeholders mark the statements to compare. The proof in `MlikotaRefutation` is independent of this file. [comparator.json](comparator.json) identifies the declarations in the two modules. Running `lake build Challenge` separately produces the two expected placeholder warnings.
 
 ## Sources and authorship
 

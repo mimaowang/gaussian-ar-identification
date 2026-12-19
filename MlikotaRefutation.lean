@@ -7,32 +7,37 @@
    See the final section for the two negations and the exact type checks.
 -/
 
-import Mathlib.Analysis.Normed.Group.Real
-import Mathlib.Topology.MetricSpace.Contracting
-import Mathlib.Analysis.Normed.Group.Constructions
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.NormNum
-import Mathlib.Tactic.Ring
-import Mathlib.Tactic.GCongr
-import Mathlib.Tactic.Positivity
-import Mathlib.Analysis.Normed.Group.InfiniteSum
-import Mathlib.Tactic.FinCases
-import Mathlib.Tactic.FieldSimp
-import FormalConjecturesForMathlib.Probability.TimeSeries.SampledAutoregression
-import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Algebra.BigOperators.Fin
-import Mathlib.Tactic.LinearCombination
-import Mathlib.MeasureTheory.Measure.LevyConvergence
-import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
-import Mathlib.MeasureTheory.Function.L2Space
-import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
-import Mathlib.Probability.Process.FiniteDimensionalLaws
-import Mathlib.Topology.ContinuousMap.Bounded.Normed
-import Mathlib.Analysis.Normed.Operator.Banach
-import Mathlib.Tactic.FunProp
-import Mathlib.Tactic.Module
-import Mathlib.Tactic.Peel
-import Mathlib.Tactic.Abel
+module
+
+public import Mathlib.Analysis.Normed.Group.Real
+public import Mathlib.Topology.MetricSpace.Contracting
+public import Mathlib.Analysis.Normed.Group.Constructions
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import Mathlib.Tactic.GCongr
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Analysis.Normed.Group.InfiniteSum
+public import Mathlib.Tactic.FinCases
+public import Mathlib.Tactic.FieldSimp
+public import FormalConjecturesForMathlib.Probability.TimeSeries.SampledAutoregression
+public import Mathlib.Analysis.Real.Sqrt
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.MeasureTheory.Measure.LevyConvergence
+public import Mathlib.MeasureTheory.Function.ConvergenceInDistribution
+public import Mathlib.MeasureTheory.Function.L2Space
+public import Mathlib.Probability.Distributions.Gaussian.IsGaussianProcess.Independence
+public import Mathlib.Probability.Process.FiniteDimensionalLaws
+public import Mathlib.Probability.Independence.Integration
+public import Mathlib.Topology.ContinuousMap.Bounded.Normed
+public import Mathlib.Analysis.Normed.Operator.Banach
+public import Mathlib.Tactic.FunProp
+public import Mathlib.Tactic.Module
+public import Mathlib.Tactic.Peel
+public import Mathlib.Tactic.Abel
+
+@[expose] public section
 
 set_option maxHeartbeats 1500000
 
@@ -453,7 +458,7 @@ theorem eqMatch (z : Data) (x : V) (e : ∀ i, (z.eqn i).f x = 0) :
   unfold F at u
   simp only [Data.eqn,add_f,mul_f,const_f,neg_f] at h
   unfold len at u v
-  try dsimp only at u
+  dsimp only at u
   rw [u,v,unit_eq z.t x] at h
   have w : (S:ℝ)*scale^2 ≠ 0 := by unfold scale sc; have := sp;positivity
   apply mul_left_cancel₀ w
@@ -735,9 +740,9 @@ theorem closedNormal : IsClosed {f : E | Normal f} := by
   have c := (ProbabilityMeasure.tendsto_iff_tendsto_charFun.mp h.tendsto) t
   change Tendsto (fun n => charFun (πw.map (u n)) t) atTop (𝓝 (charFun (πw.map v) t)) at c
   have he (n : ℕ) : πw.map (u n) = gaussianReal 0 (‖u n‖₊^2) := hu n
-  simp only [he,charFun_gaussianReal,NNReal.coe_pow,coe_nnnorm] at c
+  simp only [he,charFun_gaussianReal,NNReal.coe_pow,coe_nnNorm] at c
   rw [charFun_gaussianReal]
-  simp only [NNReal.coe_pow,coe_nnnorm]
+  simp only [NNReal.coe_pow,coe_nnNorm]
   have cont : Continuous (fun x : E => Complex.exp ((t:ℂ) * ((0:ℝ):ℂ) * Complex.I -
       ((‖x‖^2:ℝ):ℂ)*(t:ℂ)^2/2)) := by fun_prop
   exact tendsto_nhds_unique c ((cont.tendsto v).comp hv)
@@ -828,7 +833,7 @@ theorem eps_norm (i : ℤ) : ‖eps i‖ = 1 := by
   rw [show πw.map (rv (eps i)) = gaussianReal 0 1 from
     (Measure.map_congr (e_ae i)).trans (law i).map_eq] at h
   have a := congrArg (fun μ => Var[id; μ]) h
-  simp only [variance_id_gaussianReal,NNReal.coe_one,NNReal.coe_pow,coe_nnnorm] at a
+  simp only [variance_id_gaussianReal,NNReal.coe_one,NNReal.coe_pow,coe_nnNorm] at a
   nlinarith [norm_nonneg (eps i)]
 theorem orth (i j : ℤ) : ⟪eps i,eps j⟫ = if i=j then 1 else 0 := by
   split
@@ -836,7 +841,7 @@ theorem orth (i j : ℤ) : ⟪eps i,eps j⟫ = if i=j then 1 else 0 := by
   next h =>
     change ⟪e i,e j⟫ = 0
     rw [L2.inner_def]
-    have a := (white.indepFun h).integral_mul_eq_mul_integral
+    have a := (white.indepFun h).integral_fun_mul_eq_mul_integral
       (law i).aemeasurable.aestronglyMeasurable (law j).aemeasurable.aestronglyMeasurable
     rw [mean_zero,zero_mul] at a
     refine (integral_congr_ae ?_).trans a
@@ -860,7 +865,7 @@ theorem linear_sum (L : (I → ℝ) →L[ℝ] ℝ) (f : I → ℝ) :
 def joint (X : I → W) (x : Path) : I → ℝ := fun i => rv (X i) x
 omit [Fintype I] [DecidableEq I] in
 @[fun_prop] theorem measJoint (X : I → W) : Measurable (joint X) :=
-  measurable_pi_lambda _ fun i => meas (X i)
+  Measurable.of_eval fun i => meas (X i)
 
 theorem pushL (X : I → W) (L : (I → ℝ) →L[ℝ] ℝ) :
     (πw.map (joint X)).map L = gaussianReal 0 (‖∑ i, lc L i • X i‖₊^2) := by
@@ -882,7 +887,7 @@ theorem jointEq (X Y : I → W) (h : ∀ i j, ⟪X i,X j⟫ = ⟪Y i,Y j⟫) :
   rw [charFunDual_eq_charFun_map_one,charFunDual_eq_charFun_map_one,pushL,pushL]
   have a : ‖∑ i, lc L i • X i‖₊^2 = ‖∑ i, lc L i • Y i‖₊^2 := by
     apply NNReal.eq
-    simp only [NNReal.coe_pow,coe_nnnorm,← real_inner_self_eq_norm_sq,
+    simp only [NNReal.coe_pow,coe_nnNorm,← real_inner_self_eq_norm_sq,
       sum_inner,inner_sum]
     refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
     have hh (x y : W) (s t : ℝ) : ⟪s • x,t • y⟫ = s*(t*⟪x,y⟫) :=
@@ -924,7 +929,7 @@ theorem resid_rv (t : ℤ) :
   rfl
 
 instance lawprob : IsProbabilityMeasure (pathLaw X) :=
-  Measure.isProbabilityMeasure_map (measJoint X).aemeasurable
+  (Measure.isProbabilityMeasure_map_iff (μ := πw) (measJoint X).aemeasurable).mpr prob
 
 theorem isAR {s : ℝ} (hs : s^2 = (θ.innovationVariance:ℝ))
     (stat : ∀ k i j : ℤ, ⟪X (i+k),X (j+k)⟫ = ⟪X i,X j⟫)
@@ -939,7 +944,7 @@ theorem isAR {s : ℝ} (hs : s^2 = (θ.innovationVariance:ℝ))
     exact pathEq (fun i => X (i+k)) X (stat k)
   · constructor
     intro I
-    constructor
+    refine ⟨(Finset.measurable_restrict I).aemeasurable, ?_⟩
     unfold pathLaw
     rw [Measure.map_map (Finset.measurable_restrict _) (measJoint X)]
     exact jointNormal (fun i : I => X i)
@@ -957,7 +962,7 @@ theorem isAR {s : ℝ} (hs : s^2 = (θ.innovationVariance:ℝ))
       simp [hx]
     rw [iIndepFun_iff_map_fun_eq_infinitePi_map (measurable_innovation θ)]
     unfold pathLaw
-    rw [Measure.map_map (measurable_pi_lambda _ (measurable_innovation θ)) (measJoint X)]
+    rw [Measure.map_map (Measurable.of_eval (f := fun x i => innovation θ i x) (measurable_innovation θ)) (measJoint X)]
     simp_rw [Measure.map_map (measurable_innovation θ _) (measJoint X)]
     exact hv.map_fun_eq_infinitePi_map (fun i => (measurable_innovation θ i).comp (measJoint X))
   · intro i
@@ -965,7 +970,7 @@ theorem isAR {s : ℝ} (hs : s^2 = (θ.innovationVariance:ℝ))
     rw [Measure.map_map (measurable_innovation θ i) (measJoint X), Measure.map_congr (hr i),normal]
     have e : ‖s • eps i‖₊^2 = θ.innovationVariance := by
       apply NNReal.eq
-      rw [NNReal.coe_pow,coe_nnnorm,norm_smul,Real.norm_eq_abs,eps_norm,mul_one,sq_abs,hs]
+      rw [NNReal.coe_pow,coe_nnNorm,norm_smul,Real.norm_eq_abs,eps_norm,mul_one,sq_abs,hs]
     rw [e]
 
 def obs (flow : Bool) (X : ℤ → W) (k : ℤ) : W :=
@@ -1342,7 +1347,7 @@ theorem combine46 (f g : ℕ → ℝ) (X : ℤ → W) :
 
 lemma as_q (u l : ℝ) (X : ℤ → W) : T (-u) l 1 X = run2 (q u l) X := by
   funext t
-  simp [T,run2,q,sub_sub]
+  simp only [T, run2, q, sub_zero, one_smul, sub_sub, show (1 : ℤ) + 1 = 2 by decide]
 lemma asH (r : ℝ) (X : ℤ → W) : Hf r X = run2 (q (-r) (r*r)) X := by
   simpa only [neg_neg,Hf] using as_q (-r) (r*r) X
 theorem full (a b c d r : ℝ) (X : ℤ → W) :
@@ -1389,7 +1394,7 @@ set_option maxHeartbeats 4200000
 theorem corrFour (u : ℕ → ℝ) (i : Fin 4) : corr u (3 * (i.val:ℤ)) = gram u i.val := by
   fin_cases i <;> norm_num [corr,delta,gram]
 theorem corrZero (u : ℕ → ℝ) (n : ℤ) (h : 10 < n) : corr u n = 0 := by
-  have e (m : ℤ) (w : m ≤ 10 := by norm_num) : delta n m = 0 := if_neg (ne_of_gt (w.trans_lt h))
+  have e (m : ℤ) (w : m ≤ 10 := by norm_num) : delta n m = 0 := ite_eq_right (ne_of_gt (w.trans_lt h))
   unfold corr
   simp only [e (-10),e (-9),e (-8),e (-7),e (-6),e (-5),e (-4),e (-3),e (-2),e (-1),e (0),e (1),e (2),e (3),e (4),e (5),e (6),e (7),e (8),e (9),e (10),mul_zero,add_zero]
 
@@ -1526,7 +1531,7 @@ theorem not_stock_identified_set :
   obtain ⟨θ,ψ,μ,ν,hs,he,hr,hl,hs',_,_,hl',eq,hv,_⟩ := Noise.stock_bad
   have member : ψ ∈ stockIdentifiedSet 5 3 μ := ⟨hs',ν,hl',eq.symm⟩
   have answer := @claim 5 3 (by decide) (by decide) θ hs he hr μ hl
-  rw [if_neg (show ¬ Even (3 : ℕ) by rintro ⟨k,hk⟩; omega)] at answer
+  rw [ite_eq_right (show ¬ Even (3 : ℕ) by rintro ⟨k,hk⟩; omega)] at answer
   rw [answer,Set.mem_singleton_iff] at member
   exact hv (congrArg Parameter.innovationVariance member.symm)
 

@@ -1,0 +1,15 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "MlikotaRefutation",
+  "theorem_names": [
+    "ExactTypes.reject_stock_identified_set",
+    "ExactTypes.reject_flow_identified_set"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

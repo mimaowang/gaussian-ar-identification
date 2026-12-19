@@ -1,0 +1,90 @@
+version: "v0.4"
+project:
+  name: "Two counterexamples to identification of sampled Gaussian autoregressions"
+  description: >-
+    Can quarterly data identify a stationary monthly Gaussian autoregression
+    of known order? We disprove both universal identification conjectures
+    in Mlikota (2026, version 2). Two order-five models induce the same law
+    at quarter ends. A different pair of order-four models induce the same
+    law for sums over nonoverlapping quarters. Within each pair, the
+    coefficients and innovation variances differ. Each model has nonzero
+    dynamic roots with pairwise distinct cubes. The proof uses an invertible
+    filter and a contraction argument to establish equality of the observed
+    path laws with exact parameters.
+  authors: ["Han Wu"]
+  responsible_maintainers: ["Han Wu"]
+  license: Apache-2.0
+classification:
+  arxiv: ["econ.EM", "stat.ME"]
+  msc2020: ["62M10", "91B84", "60G15"]
+sources:
+  - title: "Two counterexamples to identification of sampled Gaussian autoregressions"
+    authors: ["Han Wu"]
+    type: original-proof
+    relationship: other
+    location: "MlikotaRefutation.lean in this repository"
+    note: >-
+      The original Lean development in this repository constructs the two
+      pairs of processes and proves the negations of the conjectures.
+    license: Apache-2.0
+  - title: "Parameter Identification and Inference in Discretely Sampled or Temporally Aggregated Autoregressions"
+    authors: ["Marko Mlikota"]
+    id: "https://arxiv.org/abs/2608.13224v2"
+    type: paper
+    location: "Conjectures 1 and 2 on printed page 2 and Section 3"
+    relationship: background
+    note: >-
+      Mlikota states the conjectures and characterizes the candidate
+      parameters. The results submitted here are counterexamples.
+related_formalizations:
+  - id: "https://github.com/bocowgill/formal-conjectures/blob/e84642d13908c660fbd3993f565e472d65335dce/FormalConjectures/Arxiv/2608.13224/Identification.lean"
+    relationship: builds-on
+    note: >-
+      Bo Cowgill contributed the original Lean statements and time series
+      definitions in google-deepmind/formal-conjectures PR 7949. This project
+      uses those definitions and negates both universally quantified claims.
+status:
+  scope: >-
+    Both counterexamples use an interval of three periods. Each pair
+    concerns a separate observation rule. The theorems refute the
+    universal statements and do not classify every order and interval.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+automation:
+  methods:
+    - method: agent
+      models: ["OpenAI GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: "Mathematical derivations, numerical search, exact integer calculations and Lean verification."
+  notes: >-
+    Han Wu worked with OpenAI Codex to develop the mathematical proof and
+    formalize it in Lean. Codex constructed the examples, wrote Lean code
+    and ran verification checks. ChatGPT and Codex assisted with literature
+    searches and drafting.
+fidelity:
+  divergences: >-
+    The challenge copies the definitions needed for the two claims and
+    omits auxiliary lemmas and catalogue attributes. Each statement
+    negates the full conjecture, keeping its quantifiers. The two
+    placeholders in Challenge.lean are for comparison only. The
+    solution does not import the challenge.
+review:
+  status: self-assessed
+  notes: >-
+    The statements were compared with the declarations in PR 7949.
+    The checks cover the observation maps, stationary path laws,
+    restrictions on the true parameters and the competing parameter sets.
+alignment:
+  namespace: "ExactTypes"
+  statements:
+    - source: "Negation of Mlikota (2026, version 2), Conjecture 1"
+      lean: "ExactTypes.reject_stock_identified_set"
+      module: MlikotaRefutation
+      status: proved
+      note: "At order five and interval three the identified set need not be a singleton."
+    - source: "Negation of Mlikota (2026, version 2), Conjecture 2"
+      lean: "ExactTypes.reject_flow_identified_set"
+      module: MlikotaRefutation
+      status: proved
+      note: "At order four and interval three block sums need not identify the parameter."
